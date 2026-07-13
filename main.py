@@ -52,32 +52,44 @@ def build_query(query: str, site: str) -> str:
     return f'site:{site} +"{query}" +"контакты" OR +"телефон" {phones}'
 
 
+GOOGLE_RESULTS_PER_PAGE = 10
+
+
 def search_google(query: str, site: str, location: str, lang: str, engine: str, num: int):
     if not SERPAPI_API_KEY:
         raise RuntimeError("SERPAPI_API_KEY is not set")
 
     full_query = build_query(query, site)
 
-    result = serpapi.search(
-        engine=engine,
-        q=full_query,
-        location=location,
-        hl=lang,
-        gl=lang,
-        num=num,
-        api_key=SERPAPI_API_KEY,
-    )
-
-    organic = result.get("organic_results", [])
     items = []
-    for item in organic:
-        snippet = item.get("snippet", "")
-        items.append({
-            "url": item.get("link"),
-            "title": item.get("title"),
-            "snippet": snippet,
-            "phone": extract_phone(snippet),
-        })
+    start = 0
+    while len(items) < num:
+        result = serpapi.search(
+            engine=engine,
+            q=full_query,
+            location=location,
+            hl=lang,
+            gl=lang,
+            num=GOOGLE_RESULTS_PER_PAGE,
+            start=start,
+            api_key=SERPAPI_API_KEY,
+        )
+
+        organic = result.get("organic_results", [])
+        for item in organic:
+            snippet = item.get("snippet", "")
+            items.append({
+                "url": item.get("link"),
+                "title": item.get("title"),
+                "snippet": snippet,
+                "phone": extract_phone(snippet),
+            })
+            if len(items) >= num:
+                break
+
+        if len(organic) < GOOGLE_RESULTS_PER_PAGE:
+            break
+        start += GOOGLE_RESULTS_PER_PAGE
 
     return full_query, items
 
