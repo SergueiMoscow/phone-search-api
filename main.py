@@ -49,7 +49,7 @@ def extract_phone(text: str) -> Optional[str]:
 
 def build_query(query: str, site: str) -> str:
     phones = " OR ".join(f'"{p}"' for p in PHONE_QUERY_PATTERNS)
-    return f'site:{site} +"{query}" +"контакты" OR +"телефон" {phones}'
+    return f'site:{site} "{query}" ("контакты" OR "телефон") ({phones})'
 
 
 GOOGLE_RESULTS_PER_PAGE = 10
