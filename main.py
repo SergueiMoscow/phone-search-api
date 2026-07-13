@@ -64,16 +64,18 @@ def search_google(query: str, site: str, location: str, lang: str, engine: str, 
     items = []
     start = 0
     while len(items) < num:
-        result = serpapi.search(
-            engine=engine,
-            q=full_query,
-            location=location,
-            hl=lang,
-            gl=lang,
-            num=GOOGLE_RESULTS_PER_PAGE,
-            start=start,
-            api_key=SERPAPI_API_KEY,
-        )
+        params = {
+            "engine": engine,
+            "q": full_query,
+            "location": location,
+            "hl": lang,
+            "gl": lang,
+            "num": GOOGLE_RESULTS_PER_PAGE,
+            "api_key": SERPAPI_API_KEY,
+        }
+        if start > 0:
+            params["start"] = start
+        result = serpapi.search(**params)
 
         organic = result.get("organic_results", [])
         for item in organic:
