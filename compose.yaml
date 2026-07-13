@@ -1,0 +1,9 @@
+services:
+  phone-search:
+    container_name: phone-search
+    build: .
+    env_file:
+      - .env
+    ports:
+      - "8095:8000"
+    restart: unless-stopped

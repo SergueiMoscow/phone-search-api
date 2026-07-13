@@ -1,0 +1,4 @@
+serpapi
+fastapi
+uvicorn[standard]
+python-dotenv
